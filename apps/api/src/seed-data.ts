@@ -13,6 +13,7 @@ import { createDelivery } from './deliveries.js';
 import { receivePayment } from './customer-payments.js';
 import { createSalesInvoice } from './sales-invoices.js';
 import { returnSoldGoods } from './sales-returns.js';
+import { createPosSale } from './pos.js';
 import { convertQuotation, createQuotation, createSalesOrder, transitionQuotation } from './sales-orders.js';
 import { createPurchaseOrder, transitionPurchaseOrder } from './purchase-orders.js';
 import type { Db } from './db.js';
@@ -73,6 +74,7 @@ export function seedDemo(db: Db): void {
     seedPriceLists(db);
     seedPromotions(db);
     seedSales(db);
+    seedPos(db);
     // A discontinued item, so the "archived" filter has something to show.
     insert.run('KRP-UDG-250', '8990000000226', 'Kerupuk Udang Mentah 250 g', 'pcs', 9000, 12000);
     db.prepare(
@@ -425,4 +427,15 @@ function seedSales(db: Db): void {
   // Barokah sent back 12 bags of mie that arrived crushed; Padang returned 2 cooking oil with a leaking cap.
   returnSoldGoods(db, { invoice_id: barokah, return_date: day(-25), reason: 'Kemasan penyok saat pengiriman', note: 'Dua belas bungkus mie remuk', lines: [{ product_id: pid('MIE-GRG-85'), qty_milli: 12_000 }] }, user.id);
   returnSoldGoods(db, { invoice_id: padang, return_date: day(-45), reason: 'Tutup botol bocor', note: '', lines: [{ product_id: pid('MYK-GRG-2L'), qty_milli: 2_000 }] }, user.id);
+}
+
+/** Three counter sales rung up on the default warehouse, so Receipts has something to show. */
+function seedPos(db: Db): void {
+  if (db.prepare('SELECT 1 FROM pos_sales LIMIT 1').get()) return;
+  const user = db.prepare("SELECT id FROM users WHERE role = 'super_admin' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
+  if (!user) return;
+  const pid = (sku: string) => (db.prepare('SELECT id FROM products WHERE sku = ?').get(sku) as { id: number }).id;
+  createPosSale(db, { lines: [{ product_id: pid('MIE-GRG-85'), qty_milli: 5_000 }, { product_id: pid('AQA-600'), qty_milli: 2_000 }], cash_received: 50_000 }, user.id);
+  createPosSale(db, { lines: [{ product_id: pid('GLA-PSR-1'), qty_milli: 2_000 }, { product_id: pid('MYK-GRG-2L'), qty_milli: 1_000 }], cash_received: 100_000 }, user.id);
+  createPosSale(db, { lines: [{ product_id: pid('BRS-PRM-5'), qty_milli: 1_000 }], cash_received: 90_000 }, user.id);
 }
