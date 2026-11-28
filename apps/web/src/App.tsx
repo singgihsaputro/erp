@@ -27,6 +27,7 @@ import SupplierPaymentsPage from './modules/purchasing/SupplierPaymentsPage';
 import CustomerPaymentsPage from './modules/sales/CustomerPaymentsPage';
 import PriceListsPage from './modules/sales/PriceListsPage';
 import PromotionsPage from './modules/sales/PromotionsPage';
+import PosPage from './modules/sales/PosPage';
 import SalesPage from './modules/sales/SalesPage';
 import ProductsPage from './modules/products/ProductsPage';
 
@@ -56,7 +57,7 @@ const sections: { title: string; items: NavItem[] }[] = [
       { to: '/users', label: 'Users', roles: USER_MANAGERS },
     ],
   },
-  { title: 'Sales', items: [{ to: '/sales', label: 'Quotations & orders', roles: SALES_ROLES }, { to: '/price-lists', label: 'Price lists', roles: SALES_ROLES }, { to: '/promotions', label: 'Promotions', roles: SALES_ROLES }, { to: '/customer-payments', label: 'Customer payments', roles: SALES_ROLES }, { to: '/sales-returns', label: 'Sales returns', roles: SALES_ROLES }] },
+  { title: 'Sales', items: [{ to: '/pos', label: 'POS', roles: SALES_ROLES }, { to: '/sales', label: 'Quotations & orders', roles: SALES_ROLES }, { to: '/price-lists', label: 'Price lists', roles: SALES_ROLES }, { to: '/promotions', label: 'Promotions', roles: SALES_ROLES }, { to: '/customer-payments', label: 'Customer payments', roles: SALES_ROLES }, { to: '/sales-returns', label: 'Sales returns', roles: SALES_ROLES }] },
   { title: 'Purchasing', items: [{ to: '/purchase-orders', label: 'Purchase orders', roles: PO_ROLES }, { to: '/goods-receipts', label: 'Goods receipts', roles: PO_ROLES }, { to: '/purchase-returns', label: 'Purchase returns', roles: PO_ROLES }, { to: '/supplier-invoices', label: 'Supplier invoices', roles: INVOICE_ROLES }, { to: '/supplier-payments', label: 'Supplier payments', roles: INVOICE_ROLES }, { to: '/invoices', label: 'Invoice inbox', roles: INVOICE_ROLES }] },
 ];
 
@@ -153,6 +154,7 @@ function Shell({ role, name, meId }: { role: Role; name: string; meId: number })
             {PO_ROLES.includes(role) && <Route path="/purchase-returns" element={<PurchaseReturnsPage />} />}
             {INVOICE_ROLES.includes(role) && <Route path="/supplier-invoices" element={<SupplierInvoicesPage />} />}
             {INVOICE_ROLES.includes(role) && <Route path="/supplier-payments" element={<SupplierPaymentsPage />} />}
+            {SALES_ROLES.includes(role) && <Route path="/pos" element={<PosPage />} />}
             {SALES_ROLES.includes(role) && <Route path="/sales" element={<SalesPage />} />}
             {SALES_ROLES.includes(role) && <Route path="/customer-payments" element={<CustomerPaymentsPage />} />}
             {SALES_ROLES.includes(role) && <Route path="/promotions" element={<PromotionsPage canManage={PRICE_MANAGERS.includes(role)} />} />}

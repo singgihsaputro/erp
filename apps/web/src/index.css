@@ -6,3 +6,5 @@
   body > :not(.print-root) { display: none !important; }
   .print-root { display: block; padding: 8mm; color: #000; background: #fff; }
 }
+/* A POS receipt prints on a 58 or 80 mm roll: no page padding, the width comes from the receipt itself. */
+@media print { .print-root.receipt-root { padding: 0; } }

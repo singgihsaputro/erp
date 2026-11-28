@@ -220,6 +220,22 @@ await page.getByRole('link', { name: 'Promotions' }).click();
 await page.getByText('Diskon Minyak Goreng 10%').first().waitFor();
 await shot('F027-promotions');
 
+// F028: POS checkout, a cart of three products ready to charge, then the printable receipt
+await page.getByRole('link', { name: 'POS', exact: true }).click();
+await page.getByLabel('Scan or search product').fill('8990000000011');
+await page.getByLabel('Scan or search product').press('Enter');
+await page.getByLabel('Scan or search product').fill('minyak');
+await page.getByRole('button', { name: /Minyak Goreng/ }).first().click();
+await page.getByLabel('Scan or search product').fill('air mineral');
+await page.getByRole('button', { name: /Air Mineral/ }).first().click();
+await page.getByRole('button', { name: 'Exact' }).click();
+await page.getByText(/^Change/).first().waitFor();
+await shot('F028-pos-checkout');
+await page.getByRole('button', { name: /^Charge/ }).click();
+await page.getByRole('dialog').getByText('Terima kasih atas kunjungan Anda').waitFor();
+await shot('F028-pos-receipt');
+await page.getByRole('button', { name: 'Done' }).click();
+
 // F003: the inbox, then uploading a PDF and reviewing what was read from it
 await page.getByRole('link', { name: 'Invoice inbox' }).click();
 await page.getByText('PT Sumber Pangan Lestari').waitFor();

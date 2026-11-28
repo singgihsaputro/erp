@@ -3,6 +3,19 @@
 Newest night first. Each entry says what a user can now do, how to try it from
 the seeded demo, and any limitation.
 
+## 2026-11-28 — F028 POS checkout
+
+**What you can do now**
+- Open **POS** (sidebar, *Sales*) and ring up a counter sale: scan a barcode (a scanner types it and presses Enter) or type a name or SKU, tap products into the **cart**, adjust quantities (decimals like 1,5 kg work), and see DPP, PPN and the total. Enter the **cash received** (or tap *Exact* / a note) and the change is shown; *Charge* is disabled while cash is short.
+- Charging posts the sale as `POS/YYYY/MM/NNNN`, takes the stock out of the default warehouse straight away (shown as *POS sale* in stock history) and opens a **receipt** you can print on a **58 mm or 80 mm** roll. **Receipts** lists past sales and reopens any receipt for reprinting.
+- The server prices the cart from the product's selling price and adds PPN at the company rate; a price sent by the client is ignored. Selling more than is in stock, an archived product or cash below the total is refused (409) and nothing is posted. Same roles as sales orders; warehouse staff get 403.
+
+**Try it**: `npm run seed && npm run dev`, sign in as `admin` / `superuser`, open *POS*, type `8990000000011` + Enter (Beras Premium), add oil and water, tap *Exact*, *Charge*, then look at *Receipts*.
+
+**API**: `GET /api/pos/products?q=&warehouse_id=`, `GET/POST /api/pos/sales`, `GET /api/pos/sales/:id`. Migration 027 adds `pos_sales` and `pos_sale_lines`.
+
+**Limitations**: cash only (other methods: F030), no cashier shifts (F029), no hold/recall or void (F031). Customer tier prices and promotions are not applied at the till yet (F026b, F027b); the cart uses the product's normal price. Sales are always from the default warehouse.
+
 ## 2026-11-27 — F027 Promotions
 
 **What you can do now**
