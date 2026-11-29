@@ -3,6 +3,21 @@
 Newest night first. Each entry says what a user can now do, how to try it from
 the seeded demo, and any limitation.
 
+## 2026-11-29 — F029 Cashier shifts
+
+**What you can do now**
+- Open **Cashier shifts** (sidebar, *Sales*) and **open a shift** with the starting float (the cash already in the drawer), numbered `SHF/YYYY/MM/NNNN`. One open shift per cashier.
+- POS sales rung up while your shift is open are attached to it. The open shift shows the number of sales, the cash taken and the **expected cash in the drawer** (float + sales).
+- **Close the shift** with the cash you counted: the screen shows *Short* or *Over* before you confirm, and the result is frozen. A closed shift cannot be reopened or changed; later sales go to the next shift.
+- Open any shift's **report** (cashier, times, float, sales with DPP and PPN, expected, counted, over/short, receipt list, signature lines) and **print** it.
+- Cashiers see and close only their own shifts; owners and admins see all and may close any. Warehouse staff get 403.
+
+**Try it**: `npm run seed && npm run dev`, sign in as `admin` / `superuser`, open *Cashier shifts*: `SHF/…/0001` closed Rp 2.000 short, `…/0002` still open. Click a shift number for the report.
+
+**API**: `GET /api/shifts/current`, `GET /api/shifts?status=`, `GET /api/shifts/:id`, `POST /api/shifts/open`, `POST /api/shifts/:id/close`. Migration 028 adds `cashier_shifts`, `pos_sales.shift_id` and the `SHF` prefix.
+
+**Limitations**: the POS does not force a shift to be open; a sale with no open shift is simply not attached to any. Cash only, so expected cash counts every POS sale (other payment methods: F030). No cash drops or paid-outs yet.
+
 ## 2026-11-28 — F028 POS checkout
 
 **What you can do now**

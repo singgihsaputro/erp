@@ -14,6 +14,7 @@ import { receivePayment } from './customer-payments.js';
 import { createSalesInvoice } from './sales-invoices.js';
 import { returnSoldGoods } from './sales-returns.js';
 import { createPosSale } from './pos.js';
+import { closeShift, openShift } from './shifts.js';
 import { convertQuotation, createQuotation, createSalesOrder, transitionQuotation } from './sales-orders.js';
 import { createPurchaseOrder, transitionPurchaseOrder } from './purchase-orders.js';
 import type { Db } from './db.js';
@@ -435,7 +436,12 @@ function seedPos(db: Db): void {
   const user = db.prepare("SELECT id FROM users WHERE role = 'super_admin' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
   if (!user) return;
   const pid = (sku: string) => (db.prepare('SELECT id FROM products WHERE sku = ?').get(sku) as { id: number }).id;
+  // The first two sales fall in a morning shift that was closed Rp 2.000 short; the third is in a shift still open.
+  const morning = openShift(db, 300_000, user.id, new Date(Date.now() - 8 * 3600_000).toISOString());
   createPosSale(db, { lines: [{ product_id: pid('MIE-GRG-85'), qty_milli: 5_000 }, { product_id: pid('AQA-600'), qty_milli: 2_000 }], cash_received: 50_000 }, user.id);
   createPosSale(db, { lines: [{ product_id: pid('GLA-PSR-1'), qty_milli: 2_000 }, { product_id: pid('MYK-GRG-2L'), qty_milli: 1_000 }], cash_received: 100_000 }, user.id);
+  const taken = (db.prepare('SELECT COALESCE(SUM(total), 0) AS t FROM pos_sales WHERE shift_id = ?').get(morning) as { t: number }).t;
+  closeShift(db, morning, 300_000 + taken - 2_000, 'Kembalian kurang Rp 2.000');
+  openShift(db, 250_000, user.id);
   createPosSale(db, { lines: [{ product_id: pid('BRS-PRM-5'), qty_milli: 1_000 }], cash_received: 90_000 }, user.id);
 }

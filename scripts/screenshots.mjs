@@ -236,6 +236,15 @@ await page.getByRole('dialog').getByText('Terima kasih atas kunjungan Anda').wai
 await shot('F028-pos-receipt');
 await page.getByRole('button', { name: 'Done' }).click();
 
+// F029: cashier shifts, the open shift and the closed one that came up short, then its report
+await page.getByRole('link', { name: 'Cashier shifts' }).click();
+await page.getByText('Kembalian', { exact: false }).first().waitFor().catch(() => {});
+await page.getByRole('button', { name: /^SHF\// }).last().waitFor();
+await page.getByRole('button', { name: /^SHF\// }).last().click();
+await page.getByText('Shift report SHF').first().waitFor();
+await shot('F029-cashier-shifts');
+await page.getByRole('button', { name: 'Done' }).click();
+
 // F003: the inbox, then uploading a PDF and reviewing what was read from it
 await page.getByRole('link', { name: 'Invoice inbox' }).click();
 await page.getByText('PT Sumber Pangan Lestari').waitFor();
