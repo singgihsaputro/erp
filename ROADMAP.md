@@ -51,7 +51,7 @@ Format: `- [ ] F000 Title — what a user can do when it ships`
 ## Point of sale
 
 - [x] F028 POS checkout — scan or search products, cart, cash payment with change, and a printable 58/80mm receipt — 2026-11-28
-- [ ] F029 Cashier shifts — open a shift with a starting float, close it with a cash count, and print the shift report with over/short
+- [x] F029 Cashier shifts — open a shift with a starting float, close it with a cash count, and print the shift report with over/short — 2026-11-29
 - [ ] F030 Payment methods — QRIS, bank transfer, debit card and split payments, recorded per transaction (mock, no gateway)
 - [ ] F031 Hold and recall — park a sale, serve the next customer, and resume it; void with a supervisor's approval
 

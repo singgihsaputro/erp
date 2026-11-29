@@ -54,11 +54,12 @@ export function createPosSale(db: Db, input: PosSaleInput, userId: number): numb
   const total = dpp + ppn;
   if (data.cash_received < total) throw new HttpError(409, `Cash received is short: the total is ${total} and only ${data.cash_received} was given`);
   return db.transaction(() => {
+    const shiftId = (db.prepare("SELECT id FROM cashier_shifts WHERE cashier_id = ? AND status = 'open'").get(userId) as { id: number } | undefined)?.id ?? null;
     const number = nextDocumentNumber(db, 'pos_sale');
     const id = Number(
       db
-        .prepare('INSERT INTO pos_sales (number, warehouse_id, sale_date, ppn_rate_bp, dpp, ppn, total, cash_received, change_given, cashier_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(number, warehouseId, jakartaToday(), rate, dpp, ppn, total, data.cash_received, data.cash_received - total, userId).lastInsertRowid,
+        .prepare('INSERT INTO pos_sales (number, warehouse_id, sale_date, ppn_rate_bp, dpp, ppn, total, cash_received, change_given, cashier_id, shift_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(number, warehouseId, jakartaToday(), rate, dpp, ppn, total, data.cash_received, data.cash_received - total, userId, shiftId).lastInsertRowid,
     );
     for (const l of priced) {
       db.prepare('INSERT INTO pos_sale_lines (sale_id, product_id, qty_milli, unit_price) VALUES (?, ?, ?, ?)').run(id, l.product_id, l.qty_milli, l.unit_price);

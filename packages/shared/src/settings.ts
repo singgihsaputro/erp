@@ -18,6 +18,7 @@ export const DOCUMENT_TYPES = [
   ['stock_transfer', 'Stock transfer'],
   ['stock_opname', 'Stock opname'],
   ['pos_sale', 'POS receipt'],
+  ['cashier_shift', 'Cashier shift'],
   ['journal', 'Journal'],
 ] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number][0];

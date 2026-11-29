@@ -31,6 +31,7 @@ it, merged once CI passes.
 - **Price lists** — selling prices per customer tier (retail, grosir, member) and quantity break, applied automatically to quotations and sales orders from the customer's tier; owners and admins edit them.
 - **Promotions** — percentage, fixed and buy-X-get-Y offers per product with start and end dates; one best offer per line; an evaluate endpoint prices a product and quantity on a day.
 - **POS checkout** — scan a barcode or search by name/SKU, build a cart, take cash with change, and print a 58 or 80 mm receipt (`POS/YYYY/MM/NNNN`); prices are the product's, PPN is added, stock leaves the default warehouse at once; Receipts lists past sales. Cashiers, admins and owners.
+- **Cashier shifts** — open a shift with a starting float (`SHF/YYYY/MM/NNNN`), have POS sales attach to it, close it with a cash count that freezes expected cash and over/short, and print the shift report. Cashiers see their own shifts; owners and admins see all.
 - **Sales returns** — take goods of a Faktur back into the warehouse and issue a credit note (`SR/…` and `CN/…`) at the invoiced price; the credit lowers what the customer owes, any part already paid is shown as a refund due; capped at what was invoiced and not yet returned.
 - **Customer payments** — receive money (transfer, cash or giro) against one or several unpaid Faktur of a customer, in full or in part, numbered `RCV/YYYY/MM/NNNN`; a receivables aging report per customer (not yet due, 1–30, 31–60, 61–90, over 90 days) with credit used against the limit; a new sales order that would take a customer past their credit limit is refused (409).
 - **Sales invoices (Faktur)** — invoice delivered goods (`INV/YYYY/MM/NNNN`) at the sales order price, with DPP, PPN and total; only what is delivered and not yet invoiced can be billed, in one or several invoices; due date follows the customer's payment terms; immutable and printable.
@@ -417,6 +418,16 @@ erDiagram
         text starts_on "Jakarta day, inclusive"
         text ends_on
         int active
+    }
+    cashier_shifts ||--o{ pos_sales : "rung up in"
+    cashier_shifts {
+        text number UK "SHF/YYYY/MM/NNNN"
+        int cashier_id FK
+        text status "open or closed"
+        int opening_float
+        int expected_cash
+        int counted_cash
+        int over_short
     }
     pos_sales ||--|{ pos_sale_lines : "has lines"
     pos_sales {

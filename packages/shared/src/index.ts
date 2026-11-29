@@ -14,3 +14,4 @@ export * from './sales.js';
 export * from './pricing.js';
 export * from './promotions.js';
 export * from './pos.js';
+export * from './shifts.js';

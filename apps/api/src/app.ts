@@ -29,6 +29,7 @@ import { customerPaymentRoutes } from './customer-payments.js';
 import { salesInvoiceRoutes } from './sales-invoices.js';
 import { quotationRoutes, salesOrderRoutes } from './sales-orders.js';
 import { posRoutes } from './pos.js';
+import { shiftRoutes } from './shifts.js';
 
 export function createApp(db: Db) {
   ensureBootstrapAdmin(db);
@@ -68,6 +69,7 @@ export function createApp(db: Db) {
   app.route('/api/customer-payments', customerPaymentRoutes(db));
   app.route('/api/sales-returns', salesReturnRoutes(db));
   app.route('/api/pos', posRoutes(db));
+  app.route('/api/shifts', shiftRoutes(db));
   app.route('/api/invoice-extractions', invoiceRoutes(db));
 
   app.notFound((c) => c.json({ error: 'Not found' }, 404));
